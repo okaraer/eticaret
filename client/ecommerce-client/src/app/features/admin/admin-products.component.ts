@@ -27,7 +27,13 @@ export class AdminProductsComponent implements OnInit {
     this.load();
   }
 
-  delete(id: string): void {
+  async delete(id: string): Promise<void> {
+    const confirmed = await this.alertService.confirm('Ürünü silmek istiyor musunuz?', 'Bu işlem geri alınamaz.');
+
+    if (!confirmed) {
+      return;
+    }
+
     this.productService.deleteProduct(id).subscribe({
       next: () => this.load(),
       error: (err: unknown) => this.alertService.showHttpError('Silme Başarısız', err, 'Ürün silinemedi.')

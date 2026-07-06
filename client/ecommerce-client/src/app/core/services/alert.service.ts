@@ -13,6 +13,19 @@ export class AlertService {
     }).then(() => undefined);
   }
 
+  confirm(title: string, text: string): Promise<boolean> {
+    return Swal.fire({
+      title,
+      text,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Evet',
+      cancelButtonText: 'Hayır',
+      reverseButtons: true,
+      focusCancel: true
+    }).then((result) => result.isConfirmed);
+  }
+
   success(title: string, text: string): Promise<void> {
     return this.show(title, text, 'success');
   }
