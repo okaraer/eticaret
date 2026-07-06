@@ -1,0 +1,74 @@
+<section>
+    <div class="card border-0 shadow-sm overflow-hidden mb-4">
+        <div
+            class="card-body p-4 p-lg-5 bg-light-subtle d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge text-bg-light border text-secondary rounded-pill px-3 py-2 mb-3">Hesabım</span>
+                <h2 class="page-title h3 mb-2">Sipariş Geçmişi</h2>
+                <p class="text-secondary mb-0">Verdiğiniz siparişleri ürün adları, durum ve tutar bilgileriyle izleyin.
+                </p>
+            </div>
+            <span class="badge text-bg-dark px-3 py-2">{{ orders.length }} sipariş</span>
+        </div>
+    </div>
+
+    @if (errorMessage) {
+    <div class="alert alert-danger">{{ errorMessage }}</div>
+    }
+
+    @if (orders.length) {
+    <div class="d-grid gap-3">
+        @for (order of orders; track order.id) {
+        <article class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body p-4 p-lg-5">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+                    <div>
+                        <div class="text-secondary small text-uppercase mb-1">Sipariş</div>
+                        <div class="fw-bold fs-5">{{ order.createdAt | date: 'dd.MM.yyyy HH:mm' }}</div>
+                        <!-- <div class="text-secondary small mt-2">{{ order.items.length }} kalem</div> -->
+                    </div>
+
+                    <div class="text-md-end">
+                        <div class="text-secondary small text-uppercase mb-1">Tutar</div>
+                        <div class="fw-bold fs-4 text-primary">{{ order.totalAmount | number: '1.2-2' }} TL</div>
+                        <span class="badge mt-2" [ngClass]="statusClass(order.status)">{{ statusLabel(order.status)
+                            }}</span>
+                    </div>
+                </div>
+
+                <div class=" h-100">
+                    <!-- <div class="text-secondary small text-uppercase mb-3">Ürünler</div> -->
+                    <div class="d-flex flex-column gap-2">
+                        @for (item of order.items; track item.productId) {
+                        <div class="row g-3 align-items-stretch">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center px-3 py-2">
+                                    <div class=" bg-white d-flex m-2 align-items-center justify-content-center overflow-hidden flex-shrink-0"
+                                        style="width: 82px; height: 82px;">
+                                        @if (getProductImage(item.productId)) {
+                                        <img [src]="getProductImage(item.productId)" [alt]="item.productName"
+                                            class="img-fluid w-100 h-100" style="object-fit: contain;" />
+                                        } @else {
+                                        <span class="text-muted small">Ürün</span>
+                                        }
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div class="fw-semibold text-dark text-truncate">{{ item.productName }} - {{ item.unitPrice | number: '1.2-2' }} TL</div>
+                                        <div class="small text-secondary">{{ item.quantity }} Adet - Toplam: {{ item.totalPrice | number: '1.2-2' }} TL</div>
+                                    </div>
+                                </div>
+                            </div>
+                          
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </article>
+        }
+    </div>
+    } @else if (!errorMessage) {
+    <div class="alert alert-info">Henüz siparişiniz bulunmuyor.</div>
+    }
+</section>

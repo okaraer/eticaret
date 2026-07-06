@@ -1,0 +1,104 @@
+@if (product) {
+  <section class="mb-4">
+    <div class="border rounded-4 shadow-sm overflow-hidden mb-4" style="background: #fff;">
+      <div class="p-4 p-lg-5">
+        <div class="row g-4 g-xl-5 align-items-start">
+          <div class="col-12 col-xl-6">
+            <article class="  overflow-hidden h-100">
+              <div class="position-relative bg-white d-flex align-items-center justify-content-center" style="min-height: 520px;">
+                @if (product.imageUrl) {
+                  <img [src]="getImageUrl(product)" [alt]="product.name" class="img-fluid w-100 h-100 p-4" style="object-fit: contain; max-height: 520px;" />
+                } @else {
+                  <div class="d-flex flex-column align-items-center justify-content-center text-secondary">
+                    <span class="display-3 mb-2">📦</span>
+                  </div>
+                }
+              </div>
+            </article>
+          </div>
+
+          <div class="col-12 col-xl-6">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+              <span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2">{{ product.categoryName || 'Genel' }}</span>
+              <span class="badge rounded-pill px-3 py-2" [class.text-bg-success]="product.stockQuantity > 0" [class.text-bg-danger]="product.stockQuantity === 0">
+                {{ product.stockQuantity > 0 ? 'Satışa Hazır' : 'Tükendi' }}
+              </span>
+            </div>
+
+            <h1 class="display-5 fw-bold mb-3">{{ product.name }}</h1>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+              <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-pill border bg-white">
+                <span class="text-warning">★★★★☆</span>
+                <span class="fw-semibold text-dark">4.0 / 5</span>
+              </div>
+              <span class="small text-secondary">Stok: {{ product.stockQuantity }} adet</span>
+            </div>
+
+            <p class="lead text-secondary mb-4">{{ product.description || 'Bu ürün için açıklama bulunmuyor.' }}</p>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-sm-6">
+                <section class="card border-0 shadow-sm rounded-4 h-100">
+                  <div class="card-body p-4">
+                    <div class="text-secondary small text-uppercase mb-2">Satış Fiyatı</div>
+                    <div class="fs-2 fw-bold text-primary">{{ product.price | number: '1.2-2' }} TL</div>
+                  </div>
+                </section>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <section class="card border-0 shadow-sm rounded-4 h-100">
+                  <div class="card-body p-4">
+                    <div class="text-secondary small text-uppercase mb-2">Stok Durumu</div>
+                      <div class="fw-bold fs-5" [class.text-success]="product.stockQuantity > 0" [class.text-danger]="product.stockQuantity === 0">
+                      {{ product.stockQuantity }} adet mevcut
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <section class="card border-0 shadow rounded-4 overflow-hidden">
+              <div class="card-body p-4">
+                <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-end">
+                  <div>
+                    <div class="text-secondary small text-uppercase mb-2">Sipariş Adedi</div>
+                    <div class="input-group input-group-lg" style="max-width: 240px;">
+                      <button type="button" class="btn btn-outline-secondary" (click)="decreaseQuantity()" [disabled]="product.stockQuantity === 0 || selectedQuantity <= 1">-</button>
+                      <input
+                        type="number"
+                        class="form-control text-center fw-semibold"
+                        [(ngModel)]="selectedQuantity"
+                        (ngModelChange)="onQuantityInputChange($event)"
+                        (blur)="onQuantityBlur()"
+                        [min]="1"
+                        [max]="product.stockQuantity"
+                        [disabled]="product.stockQuantity === 0"
+                      />
+                      <button type="button" class="btn btn-outline-secondary" (click)="increaseQuantity()" [disabled]="product.stockQuantity === 0 || selectedQuantity >= product.stockQuantity">+</button>
+                    </div>
+                    @if (quantityValidationMessage()) {
+                      <div class="text-danger small mt-2">{{ quantityValidationMessage() }}</div>
+                    }
+                  </div>
+
+                  <div class="text-lg-end">
+                    <!-- <div class="text-secondary small text-uppercase mb-2">İşlem</div> -->
+                    <button type="button" class="btn btn-primary btn-lg px-4" (click)="addToCart()" [disabled]="product.stockQuantity === 0 || isQuantityInvalid()">
+                      Sepete Ekle
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <a [routerLink]="['/products']" class="btn btn-link ps-0 mt-3 text-decoration-none">← Ürünlere Geri Dön</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+} @else if (notFoundMessage) {
+  <div class="alert alert-danger">{{ notFoundMessage }}</div>
+}

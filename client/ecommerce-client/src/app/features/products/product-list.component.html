@@ -1,0 +1,217 @@
+    <section class="mb-4">
+      <div class="card border-0 shadow-sm overflow-hidden mb-4">
+        <div class="card-body p-4 p-lg-5 bg-light-subtle">
+          <div class="row g-4 align-items-center">
+            <div class="col-12 col-lg-7">
+              <span class="badge text-bg-light border text-secondary rounded-pill px-3 py-2 mb-3">Profesyonel Ürün Seçimi</span>
+              <h2 class="page-title display-6 mb-2">İhtiyacınıza uygun ürünleri hızlıca karşılaştırın</h2>
+              <p class="text-secondary mb-0">Fiyat, kategori ve stok bilgisini tek bakışta inceleyin.</p>
+            </div>
+
+            <div class="col-12 col-lg-5">
+              <div class="row g-3">
+                <div class="col-6">
+                  <div class="rounded-4 border bg-white p-3 h-100">
+                    <div class="text-secondary small mb-1">Toplam Ürün</div>
+                    <div class="fs-4 fw-bold">{{ totalCount }}</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="rounded-4 border bg-white p-3 h-100">
+                    <div class="text-secondary small mb-1">Görüntülenen</div>
+                    <div class="fs-4 fw-bold">{{ products.length }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+              <!-- <label class="form-label" for="search">Kelime ile ara</label> -->
+              <input
+                id="search"
+                type="text"
+                class="form-control"
+                [(ngModel)]="searchText"
+                placeholder="Ürün adı veya açıklama"
+                (keydown.enter)="applyFilters()"
+              />
+            </div>
+
+            <div class="col-12 col-md-3">
+              <!-- <label class="form-label" for="category">Kategori</label> -->
+              <select id="category" class="form-select" [(ngModel)]="selectedCategoryId">
+                <option value="">Tüm Kategoriler</option>
+                @for (category of categories; track category.id) {
+                  <option [value]="category.id">{{ category.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-12 col-md-2">
+              <!-- <label class="form-label" for="sort">Filtre</label> -->
+              <select id="sort" class="form-select" [(ngModel)]="selectedSort">
+                <option value="newest">Yeni Eklenenler</option>
+                <option value="name-asc">İsim (A-Z)</option>
+                <option value="name-desc">İsim (Z-A)</option>
+                <option value="price-asc">Fiyat (Düşükten Yükseğe)</option>
+                <option value="price-desc">Fiyat (Yüksekten Düşüğe)</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-2">
+              <!-- <label class="form-label" for="pageSize">Sayfa Boyutu</label> -->
+              <select id="pageSize" class="form-select" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="20">20</option>
+                <option [ngValue]="50">50</option>
+                <option [ngValue]="100">100</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-2 d-flex gap-2">
+              <button type="button" class="btn btn-primary" (click)="applyFilters()" [disabled]="isLoading">Ara</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()" [disabled]="isLoading">Temizle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger">{{ errorMessage }}</div>
+      }
+
+      @if (isLoading) {
+        <div class="d-flex align-items-center justify-content-center gap-2 text-primary mb-3">
+          <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+          <span>Ürünler yükleniyor...</span>
+        </div>
+
+        <div class="row g-4">
+          @for (placeholder of [1, 2, 3, 4, 5, 6]; track placeholder) {
+            <div class="col-12 col-md-6 col-xl-4">
+              <article class="card h-100 border-0 shadow-sm placeholder-glow">
+                <div class="card-body">
+                  <span class="placeholder col-12" style="height: 220px;"></span>
+                  <span class="placeholder col-5 mt-3"></span>
+                  <span class="placeholder col-8 mt-2"></span>
+                  <span class="placeholder col-10 mt-2"></span>
+                  <span class="placeholder col-4 mt-3"></span>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      } @else if (products.length) {
+        <div class="row g-4">
+          @for (product of products; track product.id) {
+            <div class="col-12 col-md-6 col-xl-4">
+              <article class="card ecommerce-card h-100 border-0 shadow-sm overflow-hidden" [class.opacity-75]="product.stockQuantity === 0">
+                <a
+                  [routerLink]="['/products', product.id]"
+                  class="text-decoration-none text-reset d-block"
+                  [class.pe-none]="product.stockQuantity === 0"
+                  [attr.aria-disabled]="product.stockQuantity === 0 ? 'true' : 'false'"
+                >
+                <div class="ecommerce-thumb position-relative d-flex align-items-center justify-content-center overflow-hidden border-bottom" style="min-height: 250px; background-color: #fff;">
+                  <span class="badge text-bg-danger position-absolute top-0 start-0 m-3">-%{{ getDiscountPercent(product) }}</span>
+                  <span class="badge position-absolute top-0 end-0 m-3" [class.text-bg-success]="product.stockQuantity > 0" [class.text-bg-danger]="product.stockQuantity === 0">
+                    {{ product.stockQuantity }} adet
+                  </span>
+                  @if (product.stockQuantity === 0) {
+                    <span class="badge text-bg-dark position-absolute top-50 start-50 translate-middle px-3 py-2">Tukendi</span>
+                  }
+                  <div class="w-100 h-100">
+                    @if (product.imageUrl) {
+                      <div
+                        class="w-100 h-100"
+                        role="img"
+                        [attr.aria-label]="product.name"
+                        [style.background-image]="'url(' + getImageUrl(product) + ')'"
+                        style="background-position: center; background-repeat: no-repeat; background-size: contain;"
+                      ></div>
+                    } @else {
+                      <span class="thumb-text">{{ product.name.charAt(0).toUpperCase() }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="card-body d-flex flex-column gap-2">
+                  <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span class="badge text-bg-light border text-secondary">{{ product.categoryName || 'Genel' }}</span>
+                    <small class="text-warning fw-semibold">{{ getRating(product) }} / 5</small>
+                  </div>
+
+                  <h5 class="card-title mb-0 text-dark">{{ product.name }}</h5>
+                  <p class="card-text text-secondary small mb-0">
+                    {{ product.description || 'Bu ürün için açıklama bulunmuyor.' }}
+                  </p>
+
+                  <div class="d-flex align-items-end gap-2 mt-1">
+                    <span class="fw-bold fs-5 text-primary">{{ product.price | number: '1.2-2' }} TL</span>
+                    <span class="text-secondary text-decoration-line-through small">{{ getOldPrice(product) | number: '1.2-2' }} TL</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+                    <span class="small fw-semibold" [class.text-danger]="isLowStock(product)" [class.text-success]="!isLowStock(product)">
+                      {{ isLowStock(product) ? 'Kritik stok' : 'Stok yeterli' }}
+                    </span>
+                    <span class="small text-secondary">{{ getSoldCount(product) }}+ satış</span>
+                  </div>
+
+                  <div class="border-top pt-3 mt-2 d-flex justify-content-between align-items-center">
+                    <span class="small text-secondary">Detayda adet seçin</span>
+                    <span class="small fw-semibold text-primary">İncele →</span>
+                  </div>
+                </div>
+                </a>
+              </article>
+            </div>
+          }
+        </div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-4">
+          <small class="text-secondary">Toplam {{ totalCount }} ürün • Sayfa {{ currentPage }} / {{ totalPages }}</small>
+
+          @if (totalPages > 1) {
+            <nav aria-label="Ürün sayfalama">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <button class="page-link" type="button" (click)="goToFirstPage()" [disabled]="currentPage === 1">İlk</button>
+                </li>
+
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <button class="page-link" type="button" (click)="goToPreviousPage()" [disabled]="currentPage === 1">
+                    Önceki
+                  </button>
+                </li>
+
+                @for (page of visiblePages(); track page) {
+                  <li class="page-item" [class.active]="page === currentPage">
+                    <button class="page-link" type="button" (click)="goToPage(page)">{{ page }}</button>
+                  </li>
+                }
+
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <button class="page-link" type="button" (click)="goToNextPage()" [disabled]="currentPage === totalPages">
+                    Sonraki
+                  </button>
+                </li>
+
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <button class="page-link" type="button" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Son</button>
+                </li>
+              </ul>
+            </nav>
+          }
+        </div>
+      } @else if (!errorMessage) {
+        <div class="alert alert-info">Gösterilecek ürün bulunamadı.</div>
+      }
+    </section>
+  

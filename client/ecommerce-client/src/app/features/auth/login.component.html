@@ -1,0 +1,46 @@
+<section class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-5">
+    <article class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="page-title h3 mb-3">Giriş</h2>
+        <p class="text-secondary mb-4">Hesabınızla giriş yapın.</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="d-grid gap-3">
+          <div>
+            <label class="form-label" for="email">E-posta</label>
+            <input
+              id="email"
+              class="form-control"
+              type="email"
+              formControlName="email"
+              [class.is-invalid]="hasError('email')"
+            />
+            @if (hasError('email')) {
+              <div class="invalid-feedback">Geçerli bir e-posta girin.</div>
+            }
+          </div>
+
+          <div>
+            <label class="form-label" for="password">Şifre</label>
+            <input
+              id="password"
+              class="form-control"
+              type="password"
+              formControlName="password"
+              [class.is-invalid]="hasError('password')"
+            />
+            @if (hasError('password')) {
+              <div class="invalid-feedback">Şifre zorunludur.</div>
+            }
+          </div>
+
+          <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Giriş Yapılıyor...' : 'Giriş Yap' }}
+          </button>
+        </form>
+
+        <a class="d-inline-block mt-3" routerLink="/auth/register">Hesabın yok mu? Kayıt ol</a>
+      </div>
+    </article>
+  </div>
+</section>

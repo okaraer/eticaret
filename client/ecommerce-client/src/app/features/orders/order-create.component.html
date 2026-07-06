@@ -1,0 +1,112 @@
+<section class="row g-4 align-items-start">
+  <div class="col-12 col-xl-8">
+    <article class="card border-0 shadow-sm">
+      <div class="card-body p-4 p-lg-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+          <div>
+            <h2 class="page-title h3 mb-2">Sepet</h2>
+            <p class="text-secondary mb-0">Ürünleri gözden geçirip siparişi tamamlayın.</p>
+          </div>
+          <a [routerLink]="['/products']" class="btn btn-outline-secondary">Alışverişe Dön</a>
+        </div>
+
+        @if (cartItems.length) {
+          <div class="d-grid gap-3">
+            @for (item of cartItems; track item.productId) {
+              <article class="border rounded-4 p-3 p-md-4 bg-white">
+                <div class="row g-3 align-items-center">
+                  <div class="col-12 col-md-6">
+                    <div class="d-flex gap-3 align-items-center">
+                      <div class="rounded-3 border bg-white d-flex align-items-center justify-content-center overflow-hidden" style="width: 84px; height: 84px;">
+                        @if (item.imageUrl) {
+                          <img [src]="item.imageUrl" [alt]="item.name" class="img-fluid w-100 h-100" style="object-fit: contain;" />
+                        } @else {
+                          <span class="text-muted">Ürün</span>
+                        }
+                      </div>
+                      <div>
+                        <div class="text-secondary small text-uppercase mb-1">Ürün</div>
+                        <h3 class="h6 mb-1">{{ item.name }}</h3>
+                        <div class="text-secondary small">Birim fiyat: {{ item.price | number: '1.2-2' }} TL</div>
+                        <div class="small mt-1" [class.text-success]="item.stockQuantity > 0" [class.text-danger]="item.stockQuantity === 0">
+                          Stok: {{ item.stockQuantity }} adet
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-3">
+                    <label class="form-label small text-secondary">Adet</label>
+                    <div class="input-group">
+                      <button type="button" class="btn btn-outline-secondary" (click)="decrement(item)" [disabled]="item.quantity <= 1">-</button>
+                      <input
+                        class="form-control text-center"
+                        type="number"
+                        [ngModel]="item.quantity"
+                        (ngModelChange)="updateQuantity(item, $event)"
+                        [min]="1"
+                        [max]="item.stockQuantity"
+                      />
+                      <button type="button" class="btn btn-outline-secondary" (click)="increment(item)" [disabled]="item.quantity >= item.stockQuantity">+</button>
+                    </div>
+                  </div>
+
+                  <div class="col-8 col-md-2 text-md-end">
+                    <div class="text-secondary small">Ara Toplam</div>
+                    <div class="fw-bold">{{ item.price * item.quantity | number: '1.2-2' }} TL</div>
+                  </div>
+
+                  <div class="col-4 col-md-1 text-end">
+                    <button type="button" class="btn btn-link text-danger text-decoration-none p-0" (click)="removeItem(item.productId)">
+                      Kaldır
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="alert alert-info mb-0">Sepetiniz şu anda boş. Ürün detay sayfasından adet seçerek ürün ekleyebilirsiniz.</div>
+        }
+
+        @if (message) {
+          <div class="alert mt-4 mb-0" [class.alert-success]="!isError" [class.alert-danger]="isError">
+            {{ message }}
+          </div>
+        }
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <article class="card border-0 shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-body p-4">
+        <h3 class="h5 mb-4">Sipariş Özeti</h3>
+
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-secondary">Toplam Ürün</span>
+          <span class="fw-semibold">{{ totalQuantity }}</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-4">
+          <span class="text-secondary">Genel Toplam</span>
+          <span class="fw-bold fs-5 text-primary">{{ totalAmount | number: '1.2-2' }} TL</span>
+        </div>
+
+        <button class="btn btn-primary w-100" type="button" (click)="submit()" [disabled]="!cartItems.length || isSubmitting">
+          @if (isSubmitting) {
+            Sipariş Oluşturuluyor...
+          } @else if (!isAuthenticated) {
+            Giriş Yap ve Devam Et
+          } @else {
+            Siparişi Tamamla
+          }
+        </button>
+
+        @if (!isAuthenticated) {
+          <small class="d-block text-secondary mt-2">Sepetinizi görüntüleyebilirsiniz. Ödeme için giriş yapmanız gerekir.</small>
+        }
+      </div>
+    </article>
+  </div>
+</section>
