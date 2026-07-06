@@ -89,15 +89,23 @@ public static class SeedData
 
                 context.Categories.Add(category);
                 existingCategories.Add(category);
-            }
-            else
-            {
-                category.Description = seedCategory.Description;
-                context.Categories.Update(category);
+                logger.LogInformation($"Yeni kategori eklendi: {seedCategory.Name}");
             }
         }
 
-        await context.SaveChangesAsync();
+        // Sadece yeni kategori eklendiyse kaydet
+        if (context.ChangeTracker.HasChanges())
+        {
+            await context.SaveChangesAsync();
+        }
+
+        // Mevcut ürün sayýsýný kontrol et - Eðer yeterli ürün varsa seed yapma
+        var existingProductCount = await context.Products.CountAsync();
+        if (existingProductCount >= 20)
+        {
+            logger.LogInformation($"Veritabanýnda zaten {existingProductCount} ürün mevcut. Seed iþlemi atlanýyor.");
+            return;
+        }
 
         var categoryByName = existingCategories
             .GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
@@ -120,6 +128,7 @@ public static class SeedData
         logger.LogInformation($"Toplam {scrapedProducts.Count} ürün (scraped + fallback) kullanýlacak");
 
         var existingProducts = await context.Products.ToListAsync();
+        int addedProductCount = 0;
 
         foreach (var scrapedProduct in scrapedProducts.Take(20)) // Ýlk 20 ürün
         {
@@ -158,21 +167,20 @@ public static class SeedData
                 };
 
                 context.Products.Add(product);
+                addedProductCount++;
                 logger.LogInformation($"Ürün eklendi: {product.Name} - {product.ImageUrl} | Kategori: {categoryName}");
-            }
-            else
-            {
-                product.Description = scrapedProduct.Description;
-                product.Price = scrapedProduct.Price > 0 ? scrapedProduct.Price : product.Price;
-                product.ImageUrl = scrapedProduct.ImageUrl;
-                product.CategoryId = categoryId;
-                context.Products.Update(product);
-                logger.LogInformation($"Ürün güncellendi: {product.Name} | Kategori: {categoryName}");
             }
         }
 
-        await context.SaveChangesAsync();
-        logger.LogInformation("SeedData tamamlandý!");
+        if (addedProductCount > 0)
+        {
+            await context.SaveChangesAsync();
+            logger.LogInformation($"SeedData tamamlandý! {addedProductCount} yeni ürün eklendi.");
+        }
+        else
+        {
+            logger.LogInformation("SeedData tamamlandý! Eklenecek yeni ürün bulunamadý.");
+        }
     }
 
     private static List<ScrapedProductDto> GetFallbackProducts()
