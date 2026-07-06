@@ -1,0 +1,67 @@
+# .NET Build outputs
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+
+# User-specific files
+*.rsuser
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.pdb
+*.dll
+*.exe
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+project.lock.json
+artifacts/
+
+# Entity Framework
+*.mdf
+*.ldf
+
+# Database
+*.db
+*.sqlite
+
+# Node.js
+node_modules/
+
+# Angular
+dist/
+.angular/
+out-tsc/
+
+# Logs
+logs/
+*.log
+
+# Temp files
+*.tmp
+*.temp
+
+# Environment variables
+.env
+.env.local
+
+# System Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDEs
+.idea/
+*.sln.iml
+.vscode/
+*.code-workspace
